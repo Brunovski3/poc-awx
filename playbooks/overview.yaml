@@ -1,0 +1,25 @@
+---
+# Overview dos hosts - somente leitura (nao altera nada)
+- name: Overview dos hosts
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: Uso de disco
+      ansible.builtin.command: df -h /
+      register: disco
+      changed_when: false
+
+    - name: Uptime
+      ansible.builtin.command: uptime -p
+      register: up
+      changed_when: false
+
+    - name: Resumo
+      ansible.builtin.debug:
+        msg:
+          - "Host: {{ inventory_hostname }}"
+          - "SO: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+          - "Kernel: {{ ansible_kernel }}"
+          - "CPU: {{ ansible_processor_vcpus }} vCPU | RAM: {{ ansible_memtotal_mb }} MB"
+          - "Uptime: {{ up.stdout }}"
+          - "Disco /: {{ disco.stdout_lines[-1] }}"
